@@ -4,6 +4,7 @@
   FECHA: 08/11/2026
   PROYECTO: CompraZona — Motor de Marketplaces Locales | RavenTechs
   CHANGELOG:
+  - v0.7 (29/11/2026): RM_MUESTRA para el muestrario en vivo (solo con ?muestra=1). No toca datos.
   - v0.6 (08/11/2026): prueba de 14 días sin bloqueo por empresa: RM.pruebaEstado(empresa) lee el campo demoHasta (milisegundos). No toca datos.
   - v0.5 (01/08/2026): SEGURIDAD — sanitizar() anti-XSS, App Check reCAPTCHA v3,
     campo APPCHECK_KEY en config, validación campo email_verified en reglas Firestore.
@@ -555,5 +556,22 @@ var RM = (function () {
     pruebaEstado: pruebaEstado,
     WA_RAVEN: '5491136547592',
     _internos: { tenantIdActual: function () { return tenantId; }, fb: function () { return fb; } }
+  };
+})();
+
+/* ================= MUESTRARIO (pantalla doble) =================
+   muestrario.html abre arriba el panel de la empresa (empresa.html?muestra=1) y abajo la app del
+   cliente (index.html?muestra=1&e=EMPRESA). Las dos usan la misma cuenta, así que el cliente le
+   pide a su propia empresa de demostración. Sin ?muestra=1 no hace nada. */
+var RM_MUESTRA = (function () {
+  var q = new URLSearchParams(location.search);
+  var on = q.get('muestra') === '1';
+  return {
+    on: on,
+    empresa: on ? (q.get('e') || '') : '',
+    avisar: function (tipo, txt, vista, extra) {
+      if (!on || parent === window) return;
+      try { parent.postMessage(Object.assign({ rtMuestra: true, tipo: tipo, txt: txt || '', vista: vista }, extra || {}), location.origin); } catch (e) {}
+    }
   };
 })();
