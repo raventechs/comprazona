@@ -470,6 +470,8 @@ body.conPrueba{padding-bottom:150px}
       pintarProductos();
       pintarConfig();
       escucharPedidos();
+      /* muestrario: le pasa al marco la empresa para abrir la pantalla del cliente */
+      if (RM_MUESTRA.on) RM_MUESTRA.avisar('codigos', '', 'dueno', { codigos: [{ cod: id, nombre: emp.nombre || 'Mi empresa' }] });
     });
   }
 

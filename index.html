@@ -5,6 +5,7 @@
   FECHA: 01/08/2026
   PROYECTO: CompraZona — App Cliente | RavenTechs
   CHANGELOG:
+  - v1.5 (29/11/2026): muestrario en vivo (muestrario.html): arriba la empresa recibe el pedido que hace el cliente abajo. Solo con ?muestra=1; no toca datos ni reglas.
   - v1.4 (07/11/2026): botón «❓ Instructivo» debajo del encabezado (abre /ayuda/). Solo agrega un enlace, no toca datos.
   - v1.3 (01/11/2026): menú admin oculto: 5 toques al nombre CompraZona abren el panel (admin.html) solo con la cuenta admin.
   - v1.2 (01/11/2026): Botón de ubicación refleja el permiso ya dado (queda 'Ubicación activa' y se recupera solo en visitas siguientes). Inicio con 'Tu último pedido' (repetir con un toque) y 'Cerca de vos' (empresas por cercanía).
@@ -511,6 +512,8 @@
     // ubicación manejada por pantalla de permisos post-login
     recuperarUbicacionSiYaConcedida();
     pintarInicioExtra();
+    /* muestrario: abre directo la empresa de demostración */
+    if (RM_MUESTRA.empresa) abrirEmpresa(RM_MUESTRA.empresa);
   });
 
   /* ══════════════════════════════════════════════════════════
@@ -1148,6 +1151,7 @@
       RM.crearPedido(pedido, function (e) {
         if (e) { alert('No se pudo registrar el pedido: ' + e); $('btnEnviar').disabled = false; return; }
         ultimoPedidoUid = null;
+        RM_MUESTRA.avisar('marca', 'Pedido #' + pedido.codigo + ' · ' + RM.formatPesos(pedido.total), 'caja');
         terminar();
       });
     } else {
